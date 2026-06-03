@@ -1,8 +1,8 @@
 const baseUrl = "https://vchat-4ldl.onrender.com";
 
 // Create loading overlay element (add this at the top)
-const loadingOverlay = document.createElement('div');
-loadingOverlay.className = 'loading-overlay';
+const loadingOverlay = document.createElement("div");
+loadingOverlay.className = "loading-overlay";
 loadingOverlay.innerHTML = `
     <div class="loading-content">
         <div class="loading-spinner">
@@ -17,109 +17,129 @@ document.body.appendChild(loadingOverlay);
 
 // Loading control functions
 function showLoading(message) {
-    loadingOverlay.querySelector('.loading-text').textContent = message;
-    loadingOverlay.style.display = 'flex';
-    document.body.style.overflow = 'hidden';
+  loadingOverlay.querySelector(".loading-text").textContent = message;
+  loadingOverlay.style.display = "flex";
+  document.body.style.overflow = "hidden";
 }
 
 function hideLoading() {
-    loadingOverlay.style.display = 'none';
-    document.body.style.overflow = 'auto';
+  loadingOverlay.style.display = "none";
+  document.body.style.overflow = "auto";
 }
 
 // Modified changeDetails function with loader
 function changeDetails() {
-    event.preventDefault();
+  event.preventDefault();
 
-    const username = document.getElementById('username').value;
-    const roomNumber = document.getElementById('roomId').value;
+  const username = document.getElementById("username").value;
+  const roomNumber = document.getElementById("roomId").value;
 
-    showLoading(`Joining room ${roomNumber}...`);
+  showLoading(`Joining room ${roomNumber}...`);
 
-    (async function () {
-        try {
-            const res = await fetch(baseUrl + "/room?rn=" + roomNumber);
-            let resp = await res.json();
+  (async function () {
+    try {
+      const res = await fetch(baseUrl + "/room?rn=" + roomNumber);
+      let resp = await res.json();
 
-            localStorage.setItem("details", JSON.stringify({ 
-                username, 
-                roomNumber, 
-                roomName: resp[0].roomName 
-            }));
+      localStorage.setItem("username", username);
 
-            hideLoading();
-            location.href = `${location.origin}/chat/`;
-        } catch (error) {
-            hideLoading();
-            alert("Failed to join room. Kindly check the details.");
-            console.error("Join error:", error);
-        }
-    })();
+      const rooms = localStorage.getItem("rooms");
+
+      localStorage.setItem(
+        "rooms",
+        JSON.stringify([
+          ...rooms,
+          {
+            roomNumber,
+            roomName: resp[0].roomName,
+          },
+        ])
+      );
+
+      hideLoading();
+      location.href = `/chat/?roomId=${roomNumber}`;
+    } catch (error) {
+      hideLoading();
+      alert("Failed to join room. Kindly check the details.");
+      console.error("Join error:", error);
+    }
+  })();
 }
 
 // Modified createRoom function with loader
 const createRoom = () => {
-    event.preventDefault();
+  event.preventDefault();
 
-    let username = document.getElementById('username2').value;
-    let roomName = document.getElementById('roomName').value;
-    let newRoomId = Math.floor(100000 + Math.random() * 900000);
-    let maxMembers = document.getElementById("maxMembers").value;
+  let username = document.getElementById("username2").value;
+  let roomName = document.getElementById("roomName").value;
+  let newRoomId = Math.floor(100000 + Math.random() * 900000);
+  let maxMembers = document.getElementById("maxMembers").value;
 
-    let data = {
-        roomName,
-        roomNumber: newRoomId,
+  let data = {
+    roomName,
+    roomNumber: newRoomId
+  };
+
+  maxMembers ? (data.maxMembers = maxMembers) : null;
+
+  showLoading(`Creating room ${roomName}...`);
+
+  (async function () {
+    try {
+      const res = await fetch(baseUrl + "/addRoom", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      });
+
+      await res.json();
+
+      localStorage.setItem("username", username);
+
+      const rooms = localStorage.getItem("rooms") || "[]";
+
+      localStorage.setItem(
+        "rooms",
+        JSON.stringify([
+          ...JSON.parse(rooms),
+          data
+        ])
+      );
+
+      hideLoading();
+      location.href = `/chat/?roomId=${newRoomId}`;
+    } catch (err) {
+      hideLoading();
+
+      alert("Failed to create room. Please try again after a moment.");
+      console.error("Create error:", err);
     }
-
-    maxMembers ? data.maxMembers = maxMembers : false;
-
-    showLoading(`Creating room ${roomName}...`);
-
-    (async function () {
-        try {
-            const res = await fetch(baseUrl + "/addRoom", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify(data),
-            });
-
-            await res.json();
-            localStorage.setItem("details", JSON.stringify({ username, ...data }));
-            
-            hideLoading();
-            location.href = `${location.origin}/?newRoom`;
-        }
-        catch (err) {
-            hideLoading();
-            alert("Failed to create room. Please try again after a moment.");
-            console.error("Create error:", err);
-        }
-    })();
-}
+  })();
+};
 
 // Your existing tab switching code remains unchanged
 function switchTab(activeTab, activeForm) {
-    joinTab.classList.remove('active');
-    createTab.classList.remove('active');
-    activeTab.classList.add('active');
+  joinTab.classList.remove("active");
+  createTab.classList.remove("active");
+  activeTab.classList.add("active");
 
-    joinForm.classList.remove('active');
-    createForm.classList.remove('active');
-    activeForm.classList.add('active');
+  joinForm.classList.remove("active");
+  createForm.classList.remove("active");
+  activeForm.classList.add("active");
 
-    if (activeTab === joinTab) {
-        activeIndicator.style.translate = '0px';
-    } else {
-        activeIndicator.style.translate = 'calc(100% + 8px) 0px';
-    }
+  if (activeTab === joinTab) {
+    activeIndicator.style.translate = "0px";
+  } else {
+    activeIndicator.style.translate = "calc(100% + 8px) 0px";
+  }
 }
 
-joinTab.addEventListener('click', function () {
-    switchTab(joinTab, joinForm);
+joinTab.addEventListener("click", function () {
+  switchTab(joinTab, joinForm);
 });
 
-createTab.addEventListener('click', function () {
-    switchTab(createTab, createForm);
+createTab.addEventListener("click", function () {
+  switchTab(createTab, createForm);
 });

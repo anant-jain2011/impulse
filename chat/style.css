@@ -26,12 +26,22 @@ body {
     z-index: -1;
 }
 
+.arrow {
+    height: 35px;
+    width: 35px;
+    margin-left: 30px;
+    border-radius: 50%;
+    color: #d3d3d3;
+    stroke-width: 3px;
+    cursor: pointer;
+}
+
 .profile {
     border-radius: 50%;
     border: 2px solid #3A5AFF; /* Changed from black */
     height: 50px;
     width: 50px;
-    margin-left: 10px;
+    margin-left: 20px;
 }
 
 .i-bar {
@@ -131,17 +141,39 @@ body {
 .om {
     width: 150px;
     right: 10px;
-    top: 110px;
+    top: 0px;
+    opacity: 0;
     background-color: #121A2A; /* Changed from #fff */
     border: 2px solid #3A5AFF; /* Changed from black */
-    display: none;
     justify-content: space-around;
     align-items: center;
     flex-direction: column;
     list-style: none;
     position: absolute;
     float: right;
-    border-radius: 15px;
+    border-radius: 6px;
+}
+
+.close {
+    animation: unopen 0.2s linear forwards;
+}
+
+.open {
+    animation: open 0.2s linear forwards;
+}
+
+@keyframes unopen {
+    100% {
+        opacity: 0;
+        top: 0px;
+    }
+}
+
+@keyframes open {
+    100% {
+        opacity: 1;
+        top: 80px;
+    }
 }
 
 li {

@@ -9,7 +9,7 @@ let chats = {
 
 const baseUrl = "https://vchat-4ldl.onrender.com";
 
-const eventSource = new EventSource(baseUrl + '/events');
+const eventSource = new EventSource(baseUrl + "/events");
 
 // Reconnection logic for EventSource
 eventSource.onerror = function (event) {
@@ -17,7 +17,7 @@ eventSource.onerror = function (event) {
         // Reconnection logic here
         console.log("Reconnecting to EventSource...");
         eventSource.close();
-        eventSource = new EventSource(baseUrl + '/events');
+        eventSource = new EventSource(baseUrl + "/events");
         console.log("error solved");
     }
 };
@@ -34,7 +34,7 @@ function decodeMessage(message, dateStr) {
 }
 
 async function getChats() {
-    const res = await fetch(baseUrl + "/getChats")
+    const res = await fetch(baseUrl + "/getChats");
 
     return res.json();
 }
@@ -42,17 +42,22 @@ async function getChats() {
 const displayMessage = (content, position, id, sender) => {
     var urlRegex = /https?:\/\/[^\s/$.?#].[^\s]*/g;
     if (content.match(urlRegex)) {
-        content = content.replace(content.match(urlRegex), `<a href="${content.match(urlRegex)}" target="_blank">${content.match(urlRegex)}</a>`);
+        content = content.replace(
+            content.match(urlRegex),
+            `<a href="${content.match(
+                urlRegex
+            )}" target="_blank">${content.match(urlRegex)}</a>`
+        );
     }
 
     const newMsg = document.createElement("span");
     newMsg.classList.add(`msg`);
     newMsg.classList.add(`msg-${position}`);
-    
+
     if (id) {
         newMsg.id = id;
     }
-    
+
     if (sender) {
         const uname = document.createElement("span");
         uname.innerHTML = sender ? `<b>${sender}</b> ` : "";
@@ -62,8 +67,10 @@ const displayMessage = (content, position, id, sender) => {
 
     const contentHtml = document.createElement("div");
     contentHtml.innerHTML = content;
-    
-    newMsg.appendChild(contentHtml.firstElementChild);
+
+    console.log(contentHtml.firstElementChild || content);
+
+    newMsg.append(contentHtml.firstElementChild || content);
     msgBox.appendChild(newMsg);
 };
 
@@ -83,7 +90,7 @@ const deleteSelected = async () => {
     let data = await res.json();
 
     if (data.success) {
-        selected.forEach(id => {
+        selected.forEach((id) => {
             document.getElementById(id).remove();
         });
 
@@ -94,13 +101,25 @@ const deleteSelected = async () => {
 };
 
 window.onload = async () => {
-    if (localStorage.getItem("details") == null) {
+    if (localStorage.getItem("username") == null) {
         location.href = "/";
     }
 
-    let details = JSON.parse(localStorage.getItem("details"));
+    if (!location.search.includes("roomId")) {
+        location.href = "/lists";
+    }
 
-    let { username, roomNumber, roomName } = details;
+    let username = localStorage.getItem("username");
+    let rooms = JSON.parse(localStorage.getItem("rooms"));
+
+    const room = rooms.find((r) => location.search.includes(r.roomNumber));
+
+    if (!room) {
+        alert("Invalid Room Id!");
+        location.href = "/lists";
+    }
+
+    let { roomNumber, roomName } = room;
 
     document.title = roomName;
 
@@ -113,23 +132,39 @@ window.onload = async () => {
         messages.map((message) => {
             if (message.roomNumber == roomNumber) {
                 if (message.sentFrom != username) {
-                    displayMessage(decodeMessage(message.content, message.createdAt), "left", message._id, message.sentFrom);
+                    displayMessage(
+                        decodeMessage(message.content, message.createdAt),
+                        "left",
+                        message._id,
+                        message.sentFrom
+                    );
+                } else {
+                    displayMessage(
+                        decodeMessage(message.content, message.createdAt),
+                        "right",
+                        message._id
+                    );
                 }
 
-                else {
-                    displayMessage(decodeMessage(message.content, message.createdAt), "right", message._id);
-                }
-
-                msgBox.parentElement.scrollTop = msgBox.parentElement.scrollHeight;
+                msgBox.parentElement.scrollTop =
+                    msgBox.parentElement.scrollHeight;
             }
         });
     });
 
     eventSource.addEventListener("message", (event) => {
-        let item = (typeof event.data) == "string" ? JSON.parse(event.data).newMessage : event.data.newMessage;
+        let item =
+            typeof event.data == "string"
+                ? JSON.parse(event.data).newMessage
+                : event.data.newMessage;
 
         if (item.sentFrom != username && item.roomNumber == roomNumber) {
-            displayMessage(decodeMessage(item.content, item.createdAt), "left", item._id, item.sentFrom);
+            displayMessage(
+                decodeMessage(item.content, item.createdAt),
+                "left",
+                item._id,
+                item.sentFrom
+            );
 
             msgBox.parentElement.scrollTop = msgBox.parentElement.scrollHeight;
         }
@@ -143,44 +178,69 @@ window.onload = async () => {
             msg3 = msg3.parentElement;
         }
 
-        let prevBg = msg3.classList.value.includes("msg-left") ? "#fff" : "#25D366";
+        let prevBg = msg3.classList.value.includes("msg-left")
+            ? "#fff"
+            : "#25D366";
 
         if (localStorage.getItem("selected").includes(msg3.id)) {
-            localStorage.setItem("selected", localStorage.getItem("selected").replaceAll(msg3.id + " ", ""));
+            localStorage.setItem(
+                "selected",
+                localStorage.getItem("selected").replaceAll(msg3.id + " ", "")
+            );
             msg3.style.backgroundColor = prevBg;
 
-            console.log("already selected, deselecting it", msg3, localStorage.getItem("selected"));
-        }
-
-        else {
-            localStorage.setItem("selected", localStorage.getItem("selected") + msg3.id + " ");
+            console.log(
+                "already selected, deselecting it",
+                msg3,
+                localStorage.getItem("selected")
+            );
+        } else {
+            localStorage.setItem(
+                "selected",
+                localStorage.getItem("selected") + msg3.id + " "
+            );
             msg3.style.backgroundColor = "gray";
 
-            console.log("unselected, selecting it", msg3, localStorage.getItem("selected"));
+            console.log(
+                "unselected, selecting it",
+                msg3,
+                localStorage.getItem("selected")
+            );
         }
 
-        dlen.innerHTML = "Delete " + localStorage.getItem("selected").trim().split(" ").length + " Chat(s)";
+        dlen.innerHTML =
+            "Delete " +
+            localStorage.getItem("selected").trim().split(" ").length +
+            " Chat(s)";
 
         if (localStorage.getItem("selected").trim() == "") {
             dlen.parentElement.style.display = "none";
-            document.querySelectorAll(".msg").forEach(msg2 => msg2.onclick = () => null);
+            document
+                .querySelectorAll(".msg")
+                .forEach((msg2) => (msg2.onclick = () => null));
 
             localStorage.setItem("selectionMode", false);
             console.log("all cleared");
         }
     };
 
-    document.querySelectorAll(".msg").forEach(msg => {
+    document.querySelectorAll(".msg").forEach((msg) => {
         msg.addEventListener("mousedown", () => {
             let timeOut = setTimeout(() => {
                 msg.style.backgroundColor = "gray";
                 dlen.parentElement.style.display = "flex";
 
                 if (!localStorage.getItem("selected").includes(msg.id)) {
-                    localStorage.setItem("selected", localStorage.getItem("selected") + msg.id + " ");
+                    localStorage.setItem(
+                        "selected",
+                        localStorage.getItem("selected") + msg.id + " "
+                    );
                 }
 
-                dlen.innerHTML = "Delete " + localStorage.getItem("selected").trim().split(" ").length + " Chat(s)";
+                dlen.innerHTML =
+                    "Delete " +
+                    localStorage.getItem("selected").trim().split(" ").length +
+                    " Chat(s)";
 
                 localStorage.setItem("selectionMode", true);
             }, 1000);
@@ -192,13 +252,21 @@ window.onload = async () => {
             clearTimeout(localStorage.getItem("timeOut"));
 
             if (eval(localStorage.getItem("selectionMode"))) {
-                document.querySelectorAll(".msg").forEach(msg2 => msg2.onclick = toggleSelected);
+                document
+                    .querySelectorAll(".msg")
+                    .forEach((msg2) => (msg2.onclick = toggleSelected));
             }
         });
     });
 
     openOptionsMenu();
 };
+
+msg.addEventListener("keypress", (e) => {
+    if (e.keyCode == 13) {
+        sendMessage();
+    }
+});
 
 const sendMessage = () => {
     if (msg.value != "") {
@@ -208,9 +276,12 @@ const sendMessage = () => {
         displayMessage(msg.value, "right");
         msgBox.parentElement.scrollTop = msgBox.parentElement.scrollHeight;
 
-        let details = JSON.parse(localStorage.getItem("details"));
+        let rooms = JSON.parse(localStorage.getItem("rooms"));
+        let username = localStorage.getItem("username");
 
-        let { username, roomNumber } = details;
+        const room = rooms.find((r) => location.search.includes(r.roomNumber));
+
+        let { roomNumber } = room;
 
         (async function () {
             const res = await fetch(baseUrl + "/chat", {
@@ -221,21 +292,26 @@ const sendMessage = () => {
                 body: JSON.stringify({
                     userName: username,
                     roomNumber: roomNumber,
-                    content: msg.value
+                    content: msg.value,
                 }),
             });
         })();
 
         msg.value = "";
-    }
-    else {
+    } else {
         alert("Can't send empty message!");
     }
 };
 
 const openOptionsMenu = () => {
-    let cond = om.style.display == "none";
-    om.style.display = cond ? "flex" : "none";
+    om.classList.toggle("open");
+    om.classList.toggle("close");
+    // document.body.accessKeyLabel
+
+    [...$0.classList].includes("open")
+        ? document.addEventListener("click", console.log)
+        : document.removeEventListener("click", openOptionsMenu);
+
     // document.getElementsByClassName("m-bar")[0].classList.toggle("m-bar2");
 };
 
@@ -249,7 +325,6 @@ const clearChats = () => {
 };
 
 function leaveRoom() {
-    localStorage.removeItem("details");
-
-    location.href = "/";
+    // localStorage.removeItem("details");
+    // location.href = "/";
 }

@@ -1,3 +1,3 @@
-if (localStorage.getItem("details")) {
-    location.href = "/chat/";
+if (localStorage.getItem("username")) {
+    location.href = "/lists/";
 }

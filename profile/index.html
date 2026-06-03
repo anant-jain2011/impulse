@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Profile | Impulse Chat</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&family=Tsukimi+Rounded:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div class="profile-container">
+    <div class="profile-header">
+      <div class="profile-avatar" id="user-avatar">JD</div>
+      <h1 class="profile-name" id="user-name">John Doe</h1>
+      <div class="profile-username" id="user-username">@johndoe</div>
+      <div class="profile-stats">
+        <div class="stat-item">
+          <div class="stat-number" id="rooms-count">12</div>
+          <div class="stat-label">Rooms</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number" id="messages-count">1.2k</div>
+          <div class="stat-label">Messages</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number" id="joined-date">2022</div>
+          <div class="stat-label">Joined</div>
+        </div>
+      </div>
+      <p class="profile-bio" id="user-bio">Digital creator & chat enthusiast. Building meaningful connections one message at a time.</p>
+      <button class="edit-profile-btn">
+        <i class="fas fa-edit"></i> Edit Profile
+      </button>
+    </div>
+    
+    <div class="profile-content">
+      <div class="profile-sidebar">
+        <h3 class="sidebar-title">Details</h3>
+        <div class="detail-item">
+          <div class="detail-label">Email</div>
+          <div class="detail-value" id="user-email">john.doe@example.com</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Location</div>
+          <div class="detail-value" id="user-location">San Francisco, CA</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Status</div>
+          <div class="detail-value" id="user-status">
+            <span style="color: var(--success);">
+              <i class="fas fa-circle" style="font-size: 0.7rem;"></i> Online
+            </span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="profile-main">
+        <div class="tab-header">
+          <button class="tab-btn active">My Rooms</button>
+          <button class="tab-btn">Recent Messages</button>
+          <button class="tab-btn">Activity</button>
+        </div>
+        
+        <div id="rooms-list">
+          <!-- Room cards will be inserted here by JavaScript -->
+          <div class="room-card">
+            <div class="room-avatar">GP</div>
+            <div class="room-info">
+              <div class="room-name">General Programming</div>
+              <div class="room-meta">
+                <span><i class="fas fa-users"></i> 24 members</span>
+                <span><i class="fas fa-comment"></i> 120 messages</span>
+              </div>
+            </div>
+            <button class="join-btn">Join</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
